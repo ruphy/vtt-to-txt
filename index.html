@@ -367,17 +367,24 @@
             errorAlert.hidden = false;
         }
 
+        let announcement;
+        function announce(message) {
+            clearTimeout(announcement);
+            actionStatus.textContent = '';
+            // Give assistive technology a separate update for repeated actions.
+            if (message) announcement = setTimeout(() => actionStatus.textContent = message, 50);
+        }
+
         function feedback(button) {
             const label = button.querySelector('span');
             const original = label.textContent;
             let timer;
             return function setStatus(message) {
                 clearTimeout(timer);
-                if (actionStatus.textContent === label.textContent) actionStatus.textContent = '';
                 button.classList.toggle('done', Boolean(message));
                 label.textContent = message || original;
                 if (message) {
-                    actionStatus.textContent = message;
+                    announce(message);
                     timer = setTimeout(setStatus, 2000);
                 }
             };
@@ -396,6 +403,7 @@
             copyError.hidden = true;
             result.hidden = true;
             txtOutput.value = '';
+            announce();
             copyStatus();
             downloadStatus();
         }
@@ -417,6 +425,13 @@
             vttInput.focus();
         });
 
+        // A missed file drop must not navigate away from an edited transcript.
+        function preventFileNavigation(event) {
+            if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+        }
+
+        document.addEventListener('dragover', preventFileNavigation);
+        document.addEventListener('drop', preventFileNavigation);
         fileUpload.addEventListener('click', () => fileInput.click());
         fileUpload.addEventListener('dragover', (event) => {
             event.preventDefault();
@@ -486,6 +501,7 @@
                 copyStatus('Copied');
                 copyBtn.focus({ preventScroll: true });
             } else {
+                announce();
                 copyStatus();
                 copyError.hidden = false;
             }
