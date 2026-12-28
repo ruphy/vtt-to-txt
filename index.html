@@ -208,6 +208,14 @@
             max-height: 50vh;
         }
 
+        [role="status"] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
         [hidden] { display: none; }
 
         @media (max-width: 600px) {
@@ -283,16 +291,17 @@
                         <rect x="8" y="8" width="13" height="13" rx="2"/>
                         <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>
                     </svg>
-                    <span aria-live="polite">Copy</span>
+                    <span>Copy</span>
                 </button>
                 <button id="downloadBtn">
                     <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
                     <svg class="action" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M7 10l5 5 5-5m-5 5V3"/>
                     </svg>
-                    <span aria-live="polite">Download .txt</span>
+                    <span>Download .txt</span>
                 </button>
             </div>
+            <span id="actionStatus" role="status"></span>
             <p id="copyError" role="alert" hidden>Could not copy. Copy the selected text manually.</p>
             <textarea id="txtOutput" rows="8" readonly></textarea>
         </section>
@@ -313,6 +322,7 @@
         const loadedFile = document.getElementById('loadedFile');
         const fileName = document.getElementById('fileName');
         const copyError = document.getElementById('copyError');
+        const actionStatus = document.getElementById('actionStatus');
         const reader = new FileReader();
 
         function convertVttToTxt(rawText) {
@@ -363,9 +373,13 @@
             let timer;
             return function setStatus(message) {
                 clearTimeout(timer);
+                if (actionStatus.textContent === label.textContent) actionStatus.textContent = '';
                 button.classList.toggle('done', Boolean(message));
                 label.textContent = message || original;
-                if (message) timer = setTimeout(setStatus, 2000);
+                if (message) {
+                    actionStatus.textContent = message;
+                    timer = setTimeout(setStatus, 2000);
+                }
             };
         }
 
@@ -393,6 +407,9 @@
             resetResult();
         }
 
+        window.addEventListener('pageshow', () => {
+            if (vttInput.value) clearBtn.hidden = false;
+        });
         vttInput.addEventListener('input', () => sourceChanged());
         clearBtn.addEventListener('click', () => {
             vttInput.value = '';
@@ -420,7 +437,7 @@
             if (!file) return;
             resetResult();
             if (!file.name.endsWith('.vtt')) {
-                showError('Choose a file with the .vtt extension.');
+                showError('Choose a file ending in lowercase .vtt.');
                 return;
             }
             convertBtn.disabled = true;
