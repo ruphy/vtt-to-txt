@@ -420,6 +420,7 @@
         }
 
         window.addEventListener('pageshow', () => {
+            convertBtn.disabled = reader.readyState === FileReader.LOADING;
             if (vttInput.value) clearBtn.hidden = false;
         });
         vttInput.addEventListener('input', () => sourceChanged());
