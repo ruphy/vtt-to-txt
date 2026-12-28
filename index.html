@@ -3,483 +3,486 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VTT to TXT Converter</title>
+    <title>VTT to TXT</title>
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-hover: #4f46e5;
-            --bg-color: #f9fafb;
-            --card-bg: #ffffff;
-            --text-color: #1f2937;
-            --error-color: #ef4444;
-            --success-color: #10b981;
+            font-family: system-ui, sans-serif;
+            color: #172032;
+            background: #fff;
+            --muted: #536176;
+            --blue: #244edc;
+            --line: #aab6c8;
         }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
+        body { margin: 0; }
+
+        main {
+            width: min(760px, 100% - 40px);
+            margin: clamp(32px, 7vh, 92px) auto 48px;
+        }
+
+        header, .row {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        .container {
-            width: 100%;
-            max-width: 800px;
-            padding: 2rem;
-            box-sizing: border-box;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border-radius: 0.75rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            padding: 2rem;
-            margin-bottom: 2rem;
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
+        header { margin-bottom: 32px; }
 
         h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 2rem;
-            background: linear-gradient(90deg, #6366f1, #8b5cf6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            margin: 0;
+            font-size: 46px;
+            line-height: 1.1;
+            letter-spacing: -.035em;
         }
 
-        .form-group {
-            margin-bottom: 1.5rem;
+        h1 span {
+            font-weight: 500;
+            color: var(--blue);
         }
 
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-        }
-
-        textarea {
-            width: 100%;
-            height: 200px;
-            padding: 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 0.5rem;
-            resize: vertical;
-            font-family: inherit;
-            margin-bottom: 1rem;
-            box-sizing: border-box;
-            transition: border-color 0.15s ease-in-out;
-        }
-
-        textarea:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
-        }
-
-        .file-upload {
+        p, button {
             display: flex;
-            flex-direction: column;
             align-items: center;
-            padding: 2rem;
-            border: 2px dashed #d1d5db;
-            border-radius: 0.5rem;
-            cursor: pointer;
-            transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+            gap: 8px;
+            margin: 0;
+            font-size: 14px;
+            color: var(--muted);
         }
 
-        .file-upload:hover {
-            border-color: var(--primary);
-            background-color: rgba(99, 102, 241, 0.05);
-        }
-
-        .file-upload-icon {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-            color: var(--primary);
-        }
-
-        .file-upload-text {
-            text-align: center;
-        }
-
-        .file-upload input[type="file"] {
-            display: none;
-        }
-
-        .buttons {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
+        svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         button {
             cursor: pointer;
-            padding: 0.75rem 1.5rem;
+            justify-content: center;
+            padding: 0;
+            min-height: 44px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            font-family: inherit;
             font-weight: 600;
-            border-radius: 0.5rem;
-            transition: all 0.15s ease-in-out;
-            font-size: 1rem;
-            border: none;
         }
 
-        .btn-primary {
-            background-color: var(--primary);
+        :focus-visible {
+            outline: 3px solid var(--blue);
+            outline-offset: 3px;
+        }
+
+        #fileUpload {
+            width: 100%;
+            min-height: 104px;
+            border: 1.5px dashed #829bee;
+            border-radius: 10px;
+            background: #f4f7ff;
+            color: #233554;
+            font-size: 16px;
+            font-weight: 500;
+            gap: 12px;
+            padding: 12px;
+        }
+
+        #fileUpload:has(#filePrompt[hidden]) {
+            min-height: 60px;
+            border: 1px solid #d5dff9;
+        }
+
+        #fileUpload:has(#filePrompt[hidden]) .uploadIcon,
+        #fileUpload:has(#loadedFile[hidden]) .fileIcon { display: none; }
+
+        #loadedFile strong { margin-left: 8px; white-space: nowrap; }
+
+        #fileName {
+            overflow-wrap: anywhere;
+        }
+
+        #fileUpload svg {
+            width: 24px;
+            height: 24px;
+            color: var(--blue);
+        }
+
+        #fileUpload strong {
+            color: var(--blue);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            font-weight: 600;
+        }
+
+        #fileUpload:hover, #fileUpload.over {
+            background: #e7eeff;
+            border-color: var(--blue);
+        }
+
+        #clearBtn { min-width: 44px; justify-content: end; color: var(--blue); }
+        #clearBtn:hover { text-decoration: underline; }
+
+        .row {
+            min-height: 44px;
+            margin: 12px 0 8px;
+        }
+
+        label {
+            font-weight: 650;
+            font-size: 17px;
+            letter-spacing: -.02em;
+        }
+
+        textarea {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            resize: vertical;
+            min-height: 120px;
+            height: clamp(180px, 26vh, 300px);
+            padding: 16px 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: inherit;
+            font: 15px/1.6 ui-monospace, monospace;
+            scrollbar-width: thin;
+        }
+
+        textarea::placeholder { color: #68768b; }
+
+        #convertBtn {
+            margin-top: 16px;
+            background: var(--blue);
             color: white;
-            flex: 1;
+            padding: 0 22px;
+            min-height: 48px;
+            font-size: 16px;
+            gap: 14px;
         }
 
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.5);
+        #convertBtn:disabled { opacity: .6; cursor: wait; }
+        #convertBtn:hover, #downloadBtn:hover { background: #163eba; }
+
+        main:has(#result:not([hidden])) #convertBtn {
+            background: #edf2ff;
+            color: var(--blue);
         }
 
-        .btn-secondary {
-            background-color: transparent;
-            color: var(--text-color);
-            border: 1px solid #d1d5db;
+        #vttInput[aria-invalid] {
+            border-color: #b02025;
+            outline-color: #b02025;
+            outline-offset: -1px;
+            outline-width: 2px;
         }
 
-        .btn-secondary:hover {
-            background-color: #f3f4f6;
+        #errorAlert, #copyError {
+            color: #b02025;
+            font-size: 15px;
+            margin-top: 12px;
+            text-wrap: pretty;
         }
 
-        .result {
-            display: none;
-        }
-
-        .spinner {
-            display: none;
-            width: 2rem;
-            height: 2rem;
-            border: 3px solid rgba(99, 102, 241, 0.3);
-            border-radius: 50%;
-            border-top-color: var(--primary);
-            animation: spin 1s ease-in-out infinite;
-            margin: 0 auto 1rem;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .alert {
-            padding: 1rem;
-            border-radius: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .alert-error {
-            background-color: rgba(239, 68, 68, 0.1);
-            border: 1px solid var(--error-color);
-            color: var(--error-color);
-        }
-
-        .alert-success {
-            background-color: rgba(16, 185, 129, 0.1);
-            border: 1px solid var(--success-color);
-            color: var(--success-color);
-        }
-
-        .copy-btn {
-            background-color: transparent;
-            color: var(--primary);
-            border: 1px solid currentColor;
-            padding: 0.5rem 1rem;
-            font-size: 0.875rem;
-            border-radius: 0.375rem;
-            transition: all 0.15s ease-in-out;
-        }
-
-        .copy-btn:hover {
-            background-color: var(--primary);
+        #result .row { margin: 24px 0 12px; gap: 18px; }
+        #result label { margin-right: auto; }
+        #copyBtn { color: var(--blue); }
+        #copyBtn:hover span { text-decoration: underline; }
+        #copyBtn span { min-width: 3.6em; text-align: left; }
+        #downloadBtn {
+            background: var(--blue);
             color: white;
+            padding: 0 14px;
         }
 
-        footer {
-            margin-top: 2rem;
-            text-align: center;
-            font-size: 0.875rem;
-            color: #6b7280;
+        #downloadBtn span { min-width: 7em; }
+        #result button:not(.done) .tick, #result .done .action { display: none; }
+
+        #txtOutput {
+            font: 16px/1.6 system-ui, sans-serif;
+            height: auto;
+            field-sizing: content;
+            max-height: 50vh;
         }
 
-        @media (max-width: 640px) {
-            .container {
-                padding: 1rem;
-            }
-            .card {
-                padding: 1.5rem;
-            }
-            .buttons {
+        [hidden] { display: none; }
+
+        @media (max-width: 600px) {
+            main { margin-top: 32px; }
+            header {
                 flex-direction: column;
+                align-items: start;
+                margin-bottom: 24px;
             }
+
+            h1 { font-size: 38px; }
+            #fileUpload { min-height: 88px; font-size: 15px; gap: 8px; }
+            #fileUpload svg { width: 20px; }
+            textarea { height: 170px; font-size: 16px; padding: 12px; }
+            #convertBtn { width: 100%; }
+            #result .row { flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+            #downloadBtn { padding: 0 9px; }
+            #dropHint { display: none; }
+            #result button { gap: 5px; }
+        }
+
+        @media (max-width: 380px) {
+            #result button svg { display: none; }
+            #result .row { gap: 6px; }
+            #downloadBtn { padding: 0 6px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>VTT to TXT Converter</h1>
-        <p style="text-align: center; margin-top: -1rem; margin-bottom: 2rem; color: #6b7280;">Client-side conversion - no data is sent to any server</p>
-        
-        <div class="card">
-            <div id="errorAlert" class="alert alert-error" style="display: none;">
-                <span id="errorMessage"></span>
-            </div>
-            
-            <div id="successAlert" class="alert alert-success" style="display: none;">
-                Conversion successful!
-            </div>
-            
-            <div class="form-group">
-                <label for="vttInput">Paste VTT Content</label>
-                <textarea id="vttInput" placeholder="Paste your VTT content here..."></textarea>
-                
-                <div class="file-upload" id="fileUpload">
-                    <svg class="file-upload-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="17 8 12 3 7 8"></polyline>
-                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <p class="file-upload-text">Drag & drop your VTT file here or click to browse</p>
-                    <input type="file" id="fileInput" accept=".vtt" />
-                </div>
-            </div>
-            
-            <div class="buttons">
-                <button id="convertBtn" class="btn-primary">Convert to TXT</button>
-                <button id="clearBtn" class="btn-secondary">Clear</button>
-            </div>
-            
-            <div id="spinner" class="spinner"></div>
-            
-            <div id="result" class="result form-group">
-                <label for="txtOutput">Converted TXT</label>
-                <textarea id="txtOutput" readonly></textarea>
-                <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                    <button id="copyBtn" class="copy-btn">Copy to Clipboard</button>
-                    <button id="downloadBtn" class="copy-btn">Download as TXT</button>
-                </div>
-            </div>
+    <main>
+        <header>
+            <h1>VTT <span>to</span> TXT</h1>
+            <p>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/>
+                </svg>
+                Your files stay on this device.
+            </p>
+        </header>
+
+        <button id="fileUpload">
+            <svg class="fileIcon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 12h8m-8 4h6"/>
+            </svg>
+            <svg class="uploadIcon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4M7 8l5-5 5 5m-5-5v12"/>
+            </svg>
+            <span id="filePrompt"><strong>Choose a .vtt file</strong><span id="dropHint"> or drop it here</span></span>
+            <span id="loadedFile" hidden><span id="fileName"></span> <strong>Replace file</strong></span>
+        </button>
+        <input type="file" id="fileInput" accept=".vtt" hidden>
+
+        <div class="row">
+            <label for="vttInput">VTT input</label>
+            <button id="clearBtn" hidden>Clear</button>
         </div>
-        
-        <footer>
-            100% client-side VTT to TXT converter - Fast, Secure, and Private
-        </footer>
-    </div>
+        <textarea id="vttInput" spellcheck="false" aria-describedby="errorAlert" placeholder="Paste VTT text here&#10;&#10;00:01.000 --&gt; 00:04.000&#10;&lt;v Maya&gt;Good morning."></textarea>
+        <p id="errorAlert" role="alert" hidden></p>
+        <button id="convertBtn">
+            Convert to TXT
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+        </button>
+
+        <section id="result" tabindex="-1" aria-labelledby="transcriptLabel" hidden>
+            <div class="row">
+                <label id="transcriptLabel" for="txtOutput">Transcript</label>
+                <button id="copyBtn">
+                    <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+                    <svg class="action" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="8" y="8" width="13" height="13" rx="2"/>
+                        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>
+                    </svg>
+                    <span aria-live="polite">Copy</span>
+                </button>
+                <button id="downloadBtn">
+                    <svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>
+                    <svg class="action" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M7 10l5 5 5-5m-5 5V3"/>
+                    </svg>
+                    <span aria-live="polite">Download .txt</span>
+                </button>
+            </div>
+            <p id="copyError" role="alert" hidden>Could not copy. Copy the selected text manually.</p>
+            <textarea id="txtOutput" rows="8" readonly></textarea>
+        </section>
+    </main>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const vttInput = document.getElementById('vttInput');
-            const txtOutput = document.getElementById('txtOutput');
-            const convertBtn = document.getElementById('convertBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const copyBtn = document.getElementById('copyBtn');
-            const downloadBtn = document.getElementById('downloadBtn');
-            const fileInput = document.getElementById('fileInput');
-            const fileUpload = document.getElementById('fileUpload');
-            const resultDiv = document.getElementById('result');
-            const spinner = document.getElementById('spinner');
-            const errorAlert = document.getElementById('errorAlert');
-            const errorMessage = document.getElementById('errorMessage');
-            const successAlert = document.getElementById('successAlert');
-            
-            // VTT to TXT conversion function implemented in JavaScript
-            function convertVttToTxt(rawText) {
-                try {
-                    // Improved regex to handle <v Speaker>text format without closing tags
-                    const pattern = /<v ([^>]+)>(.*)/g;
-                    const matches = [...rawText.matchAll(pattern)];
-                    
-                    if (matches.length === 0) {
-                        throw new Error("No valid VTT content found. Make sure your file contains <v Speaker>text tags.");
-                    }
-                    
-                    // Clean up whitespaces in dialogues
-                    const structuredLines = matches.map(match => {
-                        const speaker = match[1].trim();
-                        const dialogue = match[2].trim().replace(/\s+/g, ' ');
-                        return [speaker, dialogue];
-                    });
-                    
-                    const combinedLines = [];
-                    let previousSpeaker = null;
-                    let currentDialogue = [];
-                    
-                    for (const [speaker, dialogue] of structuredLines) {
-                        if (speaker === previousSpeaker) {
-                            currentDialogue.push(dialogue);
-                        } else {
-                            if (previousSpeaker !== null) {
-                                combinedLines.push(`${previousSpeaker}: ${currentDialogue.join(' ')}`);
-                            }
-                            previousSpeaker = speaker;
-                            currentDialogue = [dialogue];
-                        }
-                    }
-                    
+        const vttInput = document.getElementById('vttInput');
+        const txtOutput = document.getElementById('txtOutput');
+        const convertBtn = document.getElementById('convertBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const fileUpload = document.getElementById('fileUpload');
+        const result = document.getElementById('result');
+        const errorAlert = document.getElementById('errorAlert');
+        const filePrompt = document.getElementById('filePrompt');
+        const loadedFile = document.getElementById('loadedFile');
+        const fileName = document.getElementById('fileName');
+        const copyError = document.getElementById('copyError');
+        const reader = new FileReader();
+
+        function convertVttToTxt(rawText) {
+            const pattern = /<v ([^>]+)>(.*)/g;
+            const matches = [...rawText.matchAll(pattern)];
+
+            if (matches.length === 0) {
+                throw new Error("No speaker tags found. Add <v Name> before each line.");
+            }
+
+            const structuredLines = matches.map(match => {
+                const speaker = match[1].trim();
+                const dialogue = match[2].trim().replace(/\s+/g, ' ');
+                return [speaker, dialogue];
+            });
+
+            const combinedLines = [];
+            let previousSpeaker = null;
+            let currentDialogue = [];
+
+            for (const [speaker, dialogue] of structuredLines) {
+                if (speaker === previousSpeaker) {
+                    currentDialogue.push(dialogue);
+                } else {
                     if (previousSpeaker !== null) {
                         combinedLines.push(`${previousSpeaker}: ${currentDialogue.join(' ')}`);
                     }
-                    
-                    return combinedLines.join('\n\n');
-                } catch (error) {
-                    throw new Error(`Conversion error: ${error.message}`);
+                    previousSpeaker = speaker;
+                    currentDialogue = [dialogue];
                 }
             }
-            
-            // File upload handling
-            fileUpload.addEventListener('click', () => {
-                fileInput.click();
-            });
-            
-            fileUpload.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                fileUpload.style.borderColor = '#6366f1';
-                fileUpload.style.backgroundColor = 'rgba(99, 102, 241, 0.05)';
-            });
-            
-            fileUpload.addEventListener('dragleave', () => {
-                fileUpload.style.borderColor = '#d1d5db';
-                fileUpload.style.backgroundColor = 'transparent';
-            });
-            
-            fileUpload.addEventListener('drop', (e) => {
-                e.preventDefault();
-                fileUpload.style.borderColor = '#d1d5db';
-                fileUpload.style.backgroundColor = 'transparent';
-                
-                if (e.dataTransfer.files.length) {
-                    handleFile(e.dataTransfer.files[0]);
+
+            if (previousSpeaker !== null) {
+                combinedLines.push(`${previousSpeaker}: ${currentDialogue.join(' ')}`);
+            }
+
+            return combinedLines.join('\n\n');
+        }
+
+        function showError(message) {
+            errorAlert.textContent = message;
+            errorAlert.hidden = false;
+        }
+
+        function feedback(button) {
+            const label = button.querySelector('span');
+            const original = label.textContent;
+            let timer;
+            return function setStatus(message) {
+                clearTimeout(timer);
+                button.classList.toggle('done', Boolean(message));
+                label.textContent = message || original;
+                if (message) timer = setTimeout(setStatus, 2000);
+            };
+        }
+
+        const copyStatus = feedback(copyBtn);
+        const downloadStatus = feedback(downloadBtn);
+
+        function resetResult() {
+            reader.abort();
+            convertBtn.disabled = false;
+            clearBtn.hidden = !vttInput.value && loadedFile.hidden;
+            errorAlert.hidden = true;
+            errorAlert.textContent = '';
+            vttInput.removeAttribute('aria-invalid');
+            copyError.hidden = true;
+            result.hidden = true;
+            txtOutput.value = '';
+            copyStatus();
+            downloadStatus();
+        }
+
+        function sourceChanged(name = '') {
+            filePrompt.hidden = Boolean(name);
+            loadedFile.hidden = !name;
+            fileName.textContent = name;
+            resetResult();
+        }
+
+        vttInput.addEventListener('input', () => sourceChanged());
+        clearBtn.addEventListener('click', () => {
+            vttInput.value = '';
+            sourceChanged();
+            vttInput.focus();
+        });
+
+        fileUpload.addEventListener('click', () => fileInput.click());
+        fileUpload.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            fileUpload.classList.add('over');
+        });
+        fileUpload.addEventListener('dragleave', () => fileUpload.classList.remove('over'));
+        fileUpload.addEventListener('drop', (event) => {
+            event.preventDefault();
+            fileUpload.classList.remove('over');
+            handleFile(event.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => {
+            handleFile(fileInput.files[0]);
+            fileInput.value = '';
+        });
+
+        function handleFile(file) {
+            if (!file) return;
+            resetResult();
+            if (!file.name.endsWith('.vtt')) {
+                showError('Choose a file with the .vtt extension.');
+                return;
+            }
+            convertBtn.disabled = true;
+            clearBtn.hidden = false;
+            const name = file.name;
+            reader.onload = () => {
+                vttInput.value = reader.result;
+                sourceChanged(name);
+                if (!vttInput.value.trim()) {
+                    showError('This file is empty. Choose another .vtt file.');
                 }
-            });
-            
-            fileInput.addEventListener('change', (e) => {
-                if (e.target.files.length) {
-                    handleFile(e.target.files[0]);
-                }
-            });
-            
-            function handleFile(file) {
-                if (!file.name.endsWith('.vtt')) {
-                    showError('Please upload a .vtt file');
-                    return;
-                }
-                
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    vttInput.value = e.target.result;
-                };
-                reader.readAsText(file);
+            };
+            reader.readAsText(file);
+        }
+
+        reader.onerror = () => {
+            resetResult();
+            showError('Could not read the file. Try again or paste the VTT text.');
+        };
+
+        convertBtn.addEventListener('click', () => {
+            const source = vttInput.value.trim();
+            resetResult();
+            if (!source) {
+                vttInput.setAttribute('aria-invalid', 'true');
+                showError('Paste VTT text or choose a .vtt file.');
+                vttInput.focus();
+                return;
             }
-            
-            // Convert button click
-            convertBtn.addEventListener('click', () => {
-                const vttContent = vttInput.value.trim();
-                if (!vttContent) {
-                    showError('Please enter or upload VTT content');
-                    return;
-                }
-                
-                hideAlerts();
-                showSpinner();
-                
-                // Use setTimeout to give the UI a chance to update before starting the conversion
-                setTimeout(() => {
-                    try {
-                        const result = convertVttToTxt(vttContent);
-                        txtOutput.value = result;
-                        resultDiv.style.display = 'block';
-                        showSuccess();
-                    } catch (error) {
-                        showError(error.message);
-                    } finally {
-                        hideSpinner();
-                    }
-                }, 50);
-            });
-            
-            // Clear button click
-            clearBtn.addEventListener('click', () => {
-                vttInput.value = '';
-                txtOutput.value = '';
-                resultDiv.style.display = 'none';
-                hideAlerts();
-                fileInput.value = '';
-            });
-            
-            // Copy button click
-            copyBtn.addEventListener('click', () => {
-                txtOutput.select();
-                document.execCommand('copy');
-                const originalText = copyBtn.textContent;
-                copyBtn.textContent = 'Copied!';
-                setTimeout(() => {
-                    copyBtn.textContent = originalText;
-                }, 2000);
-            });
-            
-            // Download button click
-            downloadBtn.addEventListener('click', () => {
-                const textContent = txtOutput.value;
-                if (!textContent) return;
-                
-                const blob = new Blob([textContent], { type: 'text/plain' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'converted_transcript.txt';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(url);
-                
-                const originalText = downloadBtn.textContent;
-                downloadBtn.textContent = 'Downloaded!';
-                setTimeout(() => {
-                    downloadBtn.textContent = originalText;
-                }, 2000);
-            });
-            
-            // Helper functions
-            function showError(message) {
-                errorMessage.textContent = message;
-                errorAlert.style.display = 'block';
-                successAlert.style.display = 'none';
+            try {
+                txtOutput.value = convertVttToTxt(source);
+                result.hidden = false;
+                result.scrollIntoView({ block: 'nearest' });
+                result.focus({ preventScroll: true });
+            } catch (error) {
+                vttInput.setAttribute('aria-invalid', 'true');
+                showError(error.message);
+                vttInput.focus();
             }
-            
-            function showSuccess() {
-                successAlert.style.display = 'block';
-                errorAlert.style.display = 'none';
+        });
+
+        copyBtn.addEventListener('click', () => {
+            copyError.hidden = true;
+            txtOutput.select();
+            if (document.execCommand('copy')) {
+                copyStatus('Copied');
+                copyBtn.focus({ preventScroll: true });
+            } else {
+                copyStatus();
+                copyError.hidden = false;
             }
-            
-            function hideAlerts() {
-                errorAlert.style.display = 'none';
-                successAlert.style.display = 'none';
-            }
-            
-            function showSpinner() {
-                spinner.style.display = 'block';
-                convertBtn.disabled = true;
-            }
-            
-            function hideSpinner() {
-                spinner.style.display = 'none';
-                convertBtn.disabled = false;
-            }
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            const blob = new Blob([txtOutput.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'converted_transcript.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            downloadStatus('Downloaded');
         });
     </script>
 </body>
