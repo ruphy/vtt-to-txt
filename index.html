@@ -257,6 +257,7 @@
             </p>
         </header>
 
+        <span id="actionStatus" role="status"></span>
         <button id="fileUpload">
             <svg class="fileIcon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 12h8m-8 4h6"/>
@@ -301,7 +302,6 @@
                     <span>Download .txt</span>
                 </button>
             </div>
-            <span id="actionStatus" role="status"></span>
             <p id="copyError" role="alert" hidden>Could not copy. Copy the selected text manually.</p>
             <textarea id="txtOutput" rows="8" readonly></textarea>
         </section>
@@ -393,10 +393,14 @@
         const copyStatus = feedback(copyBtn);
         const downloadStatus = feedback(downloadBtn);
 
-        function resetResult() {
+        function endFileRead() {
             reader.abort();
             convertBtn.disabled = false;
             clearBtn.hidden = !vttInput.value && loadedFile.hidden;
+        }
+
+        function resetResult() {
+            endFileRead();
             errorAlert.hidden = true;
             errorAlert.textContent = '';
             vttInput.removeAttribute('aria-invalid');
@@ -427,7 +431,9 @@
 
         // A missed file drop must not navigate away from an edited transcript.
         function preventFileNavigation(event) {
-            if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+            if (event.defaultPrevented || !event.dataTransfer.types.includes('Files')) return;
+            event.preventDefault();
+            if (event.type === 'drop') showError('Drop the file in the file picker above.');
         }
 
         document.addEventListener('dragover', preventFileNavigation);
@@ -450,11 +456,12 @@
 
         function handleFile(file) {
             if (!file) return;
-            resetResult();
+            endFileRead();
             if (!file.name.endsWith('.vtt')) {
                 showError('Choose a file ending in lowercase .vtt.');
                 return;
             }
+            errorAlert.hidden = true;
             convertBtn.disabled = true;
             clearBtn.hidden = false;
             const name = file.name;
@@ -463,13 +470,15 @@
                 sourceChanged(name);
                 if (!vttInput.value.trim()) {
                     showError('This file is empty. Choose another .vtt file.');
+                } else {
+                    announce(name + ' loaded.');
                 }
             };
             reader.readAsText(file);
         }
 
         reader.onerror = () => {
-            resetResult();
+            endFileRead();
             showError('Could not read the file. Try again or paste the VTT text.');
         };
 
